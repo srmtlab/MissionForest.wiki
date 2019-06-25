@@ -1,12 +1,19 @@
-How to deploy the IBIS CREATOR
+How to deploy the MissionForest
 ===
 ## Build the app
 ```bash
-git clone https://github.com/srmtlab/IBIS_creator.git
-cd IBIS_creator
-pip install -r requirements/production.txt
-python3 SetUp.py
+git clone https://github.com/srmtlab/MissionForest.git
+cd MissionForest
+bundle install --path vendor/bundle --without test development
 ```
+
+rename .env.template to .env ,and open `.env`, modify below variable
+
+```bash
+bundle exec rake secret
+mv .env.template .env
+```
+
 
 Open `local_settings.json` and modify below variable
 - ALLOWED_HOSTS : the host/domain names that IBIS CREATOR can serve
