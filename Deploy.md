@@ -5,54 +5,67 @@ How to deploy the MissionForest
 git clone https://github.com/srmtlab/MissionForest.git
 cd MissionForest
 bundle install --path vendor/bundle --without test development
+gem install foreman
 ```
 
-rename .env.template to .env ,and open `.env`, modify below variable
-
+rename `.env.template` to `.env` , and generate a Rails Secret Key  
 ```bash
-bundle exec rake secret
 mv .env.template .env
+
+# generate a Rails Secret Key
+bundle exec rake secret
 ```
 
+Open `.env` and modify below variable
+- SECRET_KEY_BASE : Rails Secret Key which generate
 
-Open `local_settings.json` and modify below variable
-- ALLOWED_HOSTS : the host/domain names that IBIS CREATOR can serve
-```json
-"ALLOWED_HOSTS": ["ibiscreator.com"],
-```
-- STATIC_ROOT : The absolute path to the directory where will locate static files for deployment.
-- If you publish data in IBIS CREATOR as Linked Open Data, you should set below variable
+below variable is about mail setting
+- G_MAIL_USERNAME : Gmail Account
+- G_MAIL_PASSWORD : Gmail Account password
+- SITE_URL : web site URL where MissionForest can serve
+- SITE_PORT : web site PORT where MissionForest can serve
+
+below variable is about DB, Redis
+- REDIS_HOST : Redis's host (default localhost)
+- REDIS_PORT : Redis's port (default 6379)
+- DB_HOST : Database Host (default 127.0.0.1)
+- DB_USER : Database User
+- DB_PASS : Database User's password
+
+- If you publish data in MissionForest as Linked Open Data, you should set below variable
     - LOD : true
-    - LOD_RESOURCE : IBIS CREATOR concept namespace to append app's element ID (Theme, node, ...). This variable needs trailing slash at the end.
-    - LOD_GRAPH_URI : URI to identify RDF graph
+    - MF_RESOURCE : MissionForest concept namespace to append app's element ID (Mission, Task, ...). This variable needs trailing slash at the end.
+    - TAG_RESOURCE : Tag system's concept namespace. This variable needs trailing slash at the end.
+
+    - MF_GRAPH_URI : URI to identify RDF graph in MissionForest
+    - TAG_GRAPH_URI : URI to identify RDF graph in Tag system
+
+    - VIRTUOSO_ENDPOINT : endpoint to get LOD data in MissionForest and Tag system
+
     - VIRTUOSO_USER : user which has the permission to edit Virtuoso RDF store
     - VIRTUOSO_PASSWORD : password for VIRTUOSO_USER
     - VIRTUOSO_UPDATE_ENDPOINT : endpoint to renew RDF store
 
-Collects the static files into STATIC_ROOT.
-```bash
-python3 manage.py collectstatic --settings config.settings.production
-```
 
 ### migrate database
 ```bash
-python3 manage.py migrate --settings config.settings.production
-python3 manage.py makemigrations IBIS_creator --settings config.settings.production
-python3 manage.py migrate --settings config.settings.production
+bundle exec rake db:create RAILS_ENV=production
+bundle exec rake db:migrate RAILS_ENV=production
 ```
+
 ### set up the proxy server
-You have to set up the proxy server to be told to proxy traffic to the running Daphne instances. 
+You have to set up the proxy server to be told to proxy traffic to the running Unicorn instances. 
 In this section I write the proxy server setting about Nginx.  
 ```bash
 sudo -i 
 cd /etc/nginx/sites-available
-touch ibiscreator
+touch MissionForest
 ```
-Open `ibiscreator` and modify below setting, 
+Open `MissionForest` and modify below setting, 
 ```
-# this setting is about IBIS CREATOR
+# this setting is about MissionForest
 
-upstream ibiscreator {
+upstream MissionForest {
     server localhost:8000;
 }
 
@@ -65,7 +78,7 @@ server {
         listen 80;
         listen [::]:80;
 
-        server_name ibiscreator.com;
+        server_name mf.com;
 
         location / {
 	         proxy_set_header Host $host;
@@ -73,7 +86,7 @@ server {
 		 proxy_set_header X-Forwarded-Proto $scheme;
 		 proxy_set_header X-Forwarded-Port $server_port;
                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-                 proxy_pass http://ibiscreator;
+                 proxy_pass http://MissionForest;
 		 proxy_http_version 1.1;
 		 proxy_set_header Upgrade $http_upgrade;
         	 proxy_set_header Connection $connection_upgrade;
@@ -81,22 +94,23 @@ server {
         }
 
 	location /static/ {
-		 alias /path/to/your/ibiscreator/STATIC_ROOT/; # IBIS CREATOR's static files - amend as required
+		 alias /path/to/your/ibiscreator/STATIC_ROOT/; # MissionForest's static files - amend as required
 	}
 }
 ```
 Symlink to this file from /etc/nginx/sites-enabled so nginx can see it, and Restart nginx:
 ```bash
-ln -s /etc/nginx/sites-available/ibiscreator /etc/nginx/sites-enabled/ibiscreator
+ln -s /etc/nginx/sites-available/MissionForest /etc/nginx/sites-enabled/MissionForest
 nginx -s reload
 exit
 ```
 
 ## run the app
 ```bash
-daphne -p 8000 config.asgi:application
+foreman start -f ./Procfile.production
 ```
+
 If you run the app in background
 ```bash
-nohup daphne -p 8000 config.asgi:application &
+nohup foreman start -f ./Procfile.production &
 ```
