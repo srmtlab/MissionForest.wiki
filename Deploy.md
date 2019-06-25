@@ -93,8 +93,8 @@ server {
         	 proxy_read_timeout 900s;
         }
 
-	location /static/ {
-		 alias /path/to/your/ibiscreator/STATIC_ROOT/; # MissionForest's static files - amend as required
+	location /assets/ {
+		 alias /path/to/your/MissionForest/ASSETS_ROOT/; # MissionForest's Asset files - amend as required
 	}
 }
 ```
