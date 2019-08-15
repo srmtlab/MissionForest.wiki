@@ -4,6 +4,11 @@ How to deploy the MissionForest
 ```bash
 git clone https://github.com/srmtlab/MissionForest.git
 cd MissionForest
+
+# this app uses mysql, so you may have to install database development files.
+# For Ubuntu
+sudo apt install libmysqlclient-dev
+
 bundle install --path vendor/bundle --without test development
 gem install foreman
 ```
