@@ -18,7 +18,7 @@ rename `.env.template` to `.env` , and generate a Rails Secret Key
 mv .env.template .env
 
 # generate a Rails Secret Key
-bundle exec rake secret
+foreman run bundle exec rake secret
 ```
 
 Open `.env` and modify below variable
@@ -54,8 +54,8 @@ below variable is about DB, Redis
 
 ### migrate database
 ```bash
-bundle exec rake db:create RAILS_ENV=production
-bundle exec rake db:migrate RAILS_ENV=production
+foreman run bundle exec rake db:create RAILS_ENV=production
+foreman run bundle exec rake db:migrate RAILS_ENV=production
 ```
 
 ### set up the proxy server
